@@ -1,0 +1,32 @@
+{
+  "models": {
+    "resnet50": {
+      "name": "ResNet50",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy_original": 1.0,
+      "params_million": 23.53,
+      "size_mb": 94.0,
+      "latency_ms": 77.2,
+      "train_minutes": 4.2,
+      "epochs_run": 16
+    },
+    "mobilenet_v2": {
+      "name": "MobileNetV2",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy_original": 1.0,
+      "params_million": 2.24,
+      "size_mb": 8.9,
+      "latency_ms": 28.0,
+      "train_minutes": 2.6,
+      "epochs_run": 14
+    }
+  },
+  "test_images": 335,
+  "test_originals": 67
+}

@@ -1,0 +1,17 @@
+[project]
+name = "klasifikasi-ikan-gradcam"
+version = "1.0.0"
+description = "Klasifikasi spesies ikan: ResNet50 vs MobileNetV2 dengan Grad-CAM berbasis web"
+requires-python = ">=3.10"
+dependencies = ["flask>=3.0", "gunicorn>=22.0", "numpy>=1.26", "onnxruntime>=1.18", "pillow>=10.0"]
+
+[project.optional-dependencies]
+train = ["torch>=2.5", "torchvision>=0.20", "scikit-learn>=1.4", "matplotlib>=3.8", "onnx>=1.16", "kagglehub>=0.3"]
+
+[tool.pdm]
+distribution = false
+
+[tool.pdm.scripts]
+web = "flask --app app.app run"
+prepare = "python -m training.prepare_data"
+train = "python -m training.train"

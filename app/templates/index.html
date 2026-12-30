@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FishLens - Klasifikasi Ikan dengan Grad-CAM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div class="hero-copy">
+      <div class="hero-topline"><p class="brand"><span class="brand-mark">F</span> FishLens</p><span class="hero-chip"><span></span> AI VISION LAB</span></div>
+      <h1>Kenali jenisnya,<br><span>lihat alasannya.</span></h1>
+      <p class="hero-description">Bandingkan ResNet50 dan MobileNetV2 pada 9 jenis hewan laut. Grad-CAM menunjukkan bagian gambar yang paling memengaruhi keputusan model.</p>
+      <nav><a class="nav-primary" href="#prediksi">Mulai analisis <span aria-hidden="true">↓</span></a><a class="nav-secondary" href="#perbandingan">Jelajahi model <span aria-hidden="true">↗</span></a></nav>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <div class="art-glow"></div>
+      <svg class="hero-fish" viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fishBody" x1="74" y1="68" x2="283" y2="188" gradientUnits="userSpaceOnUse"><stop stop-color="#B9F5E9"/><stop offset=".52" stop-color="#42C6BE"/><stop offset="1" stop-color="#1685A0"/></linearGradient>
+          <linearGradient id="fishFin" x1="167" y1="57" x2="229" y2="195" gradientUnits="userSpaceOnUse"><stop stop-color="#F6D28C"/><stop offset="1" stop-color="#E99A68"/></linearGradient>
+        </defs>
+        <path d="M92 121C128 64 220 50 278 111C223 180 131 181 92 121Z" fill="url(#fishBody)" stroke="#D8FFF6" stroke-width="3"/>
+        <path d="M94 121L40 78L52 122L40 164L94 121Z" fill="#35AEB3" stroke="#D8FFF6" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M165 72L185 35L218 68M164 171L185 207L219 174" fill="url(#fishFin)" stroke="#FFE5B5" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M118 91C141 114 142 137 119 155M149 76C172 111 173 142 150 168M181 68C204 108 204 148 182 175M213 74C234 108 234 140 213 167" stroke="#E4FFF5" stroke-opacity=".62" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="251" cy="105" r="7" fill="#073B4C"/><circle cx="253" cy="103" r="2" fill="white"/>
+        <path d="M269 127C278 132 285 132 293 128" stroke="#0A6174" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="72" cy="48" r="5" fill="#B5F3E9"/><circle cx="302" cy="72" r="4" fill="#B5F3E9"/><circle cx="315" cy="171" r="7" fill="#F4C987"/>
+      </svg>
+      <div class="art-label label-top"><span class="label-dot"></span> Grad-CAM aktif</div>
+      <div class="art-label label-bottom"><span class="label-icon">✦</span><span><b>Insight visual</b><small>AI membaca detail gambar</small></span></div>
+      <div class="art-sparkle sparkle-one">✦</div><div class="art-sparkle sparkle-two">✧</div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="prediksi">
+    <div class="section-heading">
+      <div><p class="eyebrow">MULAI DI SINI</p><h2>Analisis gambar</h2><p class="section-subtitle">Unggah foto dan biarkan model menemukan jawabannya.</p></div>
+      <span class="step-badge"><span>01</span> PREDIKSI</span>
+    </div>
+    {% if not models %}<p class="notice">Model belum tersedia di folder <code>models/</code>. Jalankan training, lalu muat ulang halaman.</p>{% endif %}
+    <form id="form" class="panel">
+      <label id="drop" class="drop">
+        <input id="file" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+        <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <img id="thumb" alt="" hidden>
+        <span id="droptext">Seret gambar ke sini, atau klik untuk memilih<br><small>JPG, PNG, WebP. Maksimal 8 MB.</small></span>
+      </label>
+      <div class="controls">
+        <label>Model
+          <select name="model">
+            <option value="both">Bandingkan keduanya</option>
+            {% for key, name in models.items() %}<option value="{{ key }}">{{ name }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Kekuatan heatmap <input id="opacity" type="range" min="0" max="100" value="45"></label>
+        <button id="submit" type="submit" {% if not models %}disabled{% endif %}>Analisis gambar</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+    <div id="results" class="grid"></div>
+    <p class="hint">Model hanya mengenal 9 kelas. Gambar di luar kelas tersebut tetap akan dipaksa masuk ke salah satunya.</p>
+  </section>
+
+  <section id="perbandingan">
+    <div class="section-heading">
+      <div><p class="eyebrow">DI BALIK PREDIKSI</p><h2>Perbandingan model</h2><p class="section-subtitle">Lihat bagaimana performa kedua model pada data uji.</p></div>
+      <span class="step-badge"><span>02</span> PERFORMA</span>
+    </div>
+    {% if metrics %}
+    <div class="scroll"><table>
+      <thead><tr><th>Model</th><th>Akurasi</th><th>Presisi</th><th>Recall</th><th>F1 (macro)</th><th>Akurasi foto asli</th><th>Ukuran (MB)</th><th>Waktu (ms)</th></tr></thead>
+      <tbody>
+      {% for m in metrics.models.values() %}
+        <tr><th>{{ m.name }}</th>
+          <td>{{ "%.2f%%"|format(m.accuracy * 100) }}</td><td>{{ "%.2f%%"|format(m.precision * 100) }}</td>
+          <td>{{ "%.2f%%"|format(m.recall * 100) }}</td><td>{{ "%.2f%%"|format(m.f1 * 100) }}</td>
+          <td>{{ "%.2f%%"|format(m.accuracy_original * 100) }}</td>
+          <td>{{ m.size_mb }}</td><td>{{ m.latency_ms }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <p class="hint">Diukur pada data uji ({{ metrics.test_images }} gambar, {{ metrics.test_originals }} foto asli). Waktu inferensi diukur di mesin training (CPU).</p>
+    {% if data %}<p class="hint">Dataset: {{ data.total_original }} foto asli + {{ data.total_augmented }} hasil augmentasi (1:{{ data.ratio }}).</p>{% endif %}
+    <div class="grid">
+      {% for key, m in metrics.models.items() %}
+      <figure><img src="/reports/cm_{{ key }}.png" alt="Confusion matrix {{ m.name }}" loading="lazy"><figcaption>Confusion matrix {{ m.name }}</figcaption></figure>
+      {% endfor %}
+      {% for key, m in metrics.models.items() %}
+      <figure><img src="/reports/history_{{ key }}.png" alt="Kurva training {{ m.name }}" loading="lazy"><figcaption>Kurva training {{ m.name }}</figcaption></figure>
+      {% endfor %}
+    </div>
+    {% else %}<p class="notice">Belum ada hasil evaluasi.</p>{% endif %}
+  </section>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

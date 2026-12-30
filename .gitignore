@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+__pypackages__/
+.pdm-python
+data/
+*.pt
+*.zip
+.env
