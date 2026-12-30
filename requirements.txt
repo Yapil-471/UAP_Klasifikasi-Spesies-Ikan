@@ -3,3 +3,4 @@ gunicorn>=22.0
 numpy>=1.26
 onnxruntime>=1.18
 pillow>=10.0
+streamlit>=1.40
