@@ -5,10 +5,12 @@
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-Training-EE4C2C?logo=pytorch&logoColor=white)
 ![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-Inference-005CED?logo=onnx&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-Web_App-000000?logo=flask&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Web_App-FF4B4B?logo=streamlit&logoColor=white)
 ![PDM](https://img.shields.io/badge/PDM-Package_Manager-AC75D7)
 
 ---
+
+🔗 **Live demo:** https://uapklasifikasi-spesies-ikan.streamlit.app/
 
 ## 📑 Daftar Isi
 - [Overview](#-overview)
@@ -29,7 +31,7 @@
 ---
 
 ## 🔎 Overview
-Mengenali jenis ikan secara manual membutuhkan pengetahuan khusus dan waktu, misalnya saat menyortir hasil tangkapan. Proyek ini membangun aplikasi web yang mengklasifikasikan 9 jenis hewan laut (8 ikan dan udang), membandingkan dua model deep learning, dan memperlihatkan area gambar yang memengaruhi prediksi dengan Grad-CAM.
+Mengenali jenis ikan secara manual membutuhkan pengetahuan khusus dan waktu, misalnya saat menyortir hasil tangkapan. Proyek ini membangun aplikasi web berbasis Streamlit yang mengklasifikasikan 9 jenis hewan laut (8 ikan dan udang), membandingkan dua model deep learning, dan memperlihatkan area gambar yang memengaruhi prediksi dengan Grad-CAM.
 
 **Konteks akademik:** Ujian Akhir Praktikum (UAP) Machine Learning, Laboratorium Informatika, Universitas Muhammadiyah Malang.
 
@@ -152,32 +154,30 @@ Kedua model menebak benar seluruh 335 gambar uji (berasal dari 67 foto asli), se
 ---
 
 ## ✨ Fitur Aplikasi
-- Unggah gambar JPG, PNG, atau WebP (maksimal 8 MB)
-- Pilih ResNet50, MobileNetV2, atau bandingkan keduanya
+- Unggah gambar JPG, PNG, atau WebP
+- ResNet50 dan MobileNetV2 dibandingkan berdampingan pada gambar yang sama
 - Tiga prediksi teratas beserta probabilitasnya
-- Heatmap Grad-CAM per kelas dengan kekuatan yang bisa diatur
-- Tabel metrik, confusion matrix, dan kurva training
+- Heatmap Grad-CAM per kelas dengan ketebalan yang bisa diatur
+- Waktu inferensi tiap model
+- Tab evaluasi berisi tabel metrik, confusion matrix, dan riwayat training
 
 ---
 
 ## ⚙️ Instalasi
-**Prasyarat:** Python 3.10+ dan Git.
+**Prasyarat:** Python 3.10+ (disarankan 3.12) dan Git.
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/USERNAME/klasifikasi-ikan.git
-cd klasifikasi-ikan
-
-# 2. Instal dependensi
-pip install pdm
-pdm install
-```
-
-Alternatif tanpa PDM (Windows):
-```powershell
+git clone https://github.com/Yapil-471/UAP_Klasifikasi-Spesies-Ikan.git
+cd UAP_Klasifikasi-Spesies-Ikan
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
 ```
+
+Aktifkan venv, lalu pasang dependensi:
+```powershell
+.\.venv\Scripts\Activate.ps1        # Windows PowerShell
+python -m pip install -r requirements.txt
+```
+Di Linux/macOS, aktifkan dengan `source .venv/bin/activate`.
 
 File model sudah tersedia di folder `models/`.
 
@@ -185,14 +185,16 @@ File model sudah tersedia di folder `models/`.
 
 ## 🚀 Cara Menggunakan
 ```bash
-pdm run web
+python -m streamlit run streamlit_app.py
 ```
-Lalu buka http://127.0.0.1:5000. Tanpa PDM, jalankan `.venv\Scripts\python run.py` agar browser terbuka otomatis.
+Buka http://localhost:8501, lalu:
 
 1. Unggah gambar ikan
-2. Pilih model
-3. Klik **Analisis gambar**
-4. Klik nama kelas untuk melihat Grad-CAM kelas tersebut
+2. Lihat hasil kedua model
+3. Pilih nama kelas untuk melihat Grad-CAM kelas tersebut
+4. Atur ketebalan heatmap dengan slider
+
+Versi Flask masih bisa dijalankan secara lokal dengan `python run.py`.
 
 ### Training Ulang
 Buka `notebooks/training_colab.ipynb` di Google Colab (GPU T4), lalu jalankan semua sel.
@@ -200,18 +202,21 @@ Buka `notebooks/training_colab.ipynb` di Google Colab (GPU T4), lalu jalankan se
 ---
 
 ## 🌐 Live Demo
-🔗 _Isi tautan demo di sini setelah deploy._
+🔗 https://uapklasifikasi-spesies-ikan.streamlit.app/
+
+Di-deploy dengan Streamlit Community Cloud dari branch `main`, dengan file utama `streamlit_app.py`.
 
 ---
 
 ## 📁 Struktur Proyek
 ```text
 klasifikasi-ikan/
-├── app/                  # aplikasi Flask (inferensi, Grad-CAM, tampilan)
+├── app/                  # inferensi, preprocessing, Grad-CAM, dan versi Flask
 ├── models/               # model ONNX, bobot Grad-CAM, daftar kelas
 ├── notebooks/            # notebook training Colab
 ├── reports/              # metrik, confusion matrix, kurva training
 ├── training/             # persiapan data dan training
+├── streamlit_app.py      # aplikasi Streamlit (live demo)
 ├── pyproject.toml
 ├── requirements.txt
 ├── render.yaml
@@ -225,7 +230,7 @@ klasifikasi-ikan/
 1. Menguji dengan foto dari sumber lain
 2. Menambah foto asli dan jenis ikan
 3. Menambah penolakan untuk gambar di luar 9 kelas
-4. Memisahkan data berdasarkan foto asli agar tidak bocor
+4. Memisahkan data berdasarkan individu ikan, bukan hanya berdasarkan foto
 
 ---
 
@@ -240,4 +245,4 @@ klasifikasi-ikan/
 ## 👤 Penyusun
 | Nama | NIM | GitHub |
 |---|---|---|
-| _Muh. Yapil Islami_ | _202310370311471_ | _@Yapil-471_ |
+| Muh. Yapil Islami | 202310370311471 | [@Yapil-471](https://github.com/Yapil-471) |
